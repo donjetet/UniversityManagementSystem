@@ -1,0 +1,75 @@
+@model UniversityManagementSystem.Models.Course
+
+@{
+    ViewData["Title"] = "Assignments — " + Model.Title;
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="flex-grow-1">
+        <h2 class="fw-bold mb-0">@Model.Title</h2>
+        <p class="text-muted small mb-0">Assignments</p>
+    </div>
+    <a asp-action="CreateAssignment" asp-route-courseId="@Model.Id" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>New Assignment
+    </a>
+</div>
+
+@if (Model.Assignments != null && Model.Assignments.Any())
+{
+    <div class="table-card">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Due Date</th>
+                    <th>Submissions</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var assignment in Model.Assignments)
+                {
+                    var isOverdue = assignment.DueDate < DateTime.Now;
+                    <tr>
+                        <td class="fw-medium">@assignment.Title</td>
+                        <td class="text-muted" style="max-width:260px">
+                            <span class="d-block text-truncate">@assignment.Description</span>
+                        </td>
+                        <td>
+                            <span class="@(isOverdue ? "text-danger" : "text-success") fw-medium">
+                                <i class="bi bi-@(isOverdue ? "exclamation-circle" : "calendar-check") me-1"></i>
+                                @assignment.DueDate.ToShortDateString()
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary fw-semibold">
+                                @(assignment.Submissions?.Count ?? 0)
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="ViewSubmissions" asp-route-assignmentId="@assignment.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-eye me-1"></i>Submissions
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body empty-state">
+            <i class="bi bi-clipboard-x"></i>
+            <p class="mt-2">No assignments yet for this course.</p>
+            <a asp-action="CreateAssignment" asp-route-courseId="@Model.Id" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle me-1"></i>Create Assignment
+            </a>
+        </div>
+    </div>
+}

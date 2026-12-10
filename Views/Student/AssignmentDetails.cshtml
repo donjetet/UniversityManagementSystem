@@ -1,0 +1,105 @@
+@model UniversityManagementSystem.Models.Assignment
+
+@{
+    ViewData["Title"] = "Assignment Details";
+    var hasSubmitted = ViewBag.HasSubmitted as bool? ?? false;
+    var existingSubmission = ViewBag.ExistingSubmission as UniversityManagementSystem.Models.Submission;
+    var isOverdue = Model.DueDate < DateTime.Now;
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-action="Assignments" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h2 class="fw-bold mb-0">@Model.Title</h2>
+        <p class="text-muted small mb-0">Assignment Details</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-1"></i>Details
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted">Course</dt>
+                    <dd class="col-7 fw-medium">@Model.Course.Title</dd>
+
+                    <dt class="col-5 text-muted">Due Date</dt>
+                    <dd class="col-7">
+                        <span class="fw-medium @(isOverdue ? "text-danger" : "text-success")">
+                            <i class="bi bi-@(isOverdue ? "exclamation-circle" : "calendar-check") me-1"></i>
+                            @Model.DueDate.ToShortDateString()
+                        </span>
+                    </dd>
+
+                    <dt class="col-5 text-muted">Status</dt>
+                    <dd class="col-7">
+                        @if (hasSubmitted)
+                        {
+                            <span class="badge-role badge-professor">Submitted</span>
+                        }
+                        else if (isOverdue)
+                        {
+                            <span class="badge-role badge-admin">Overdue</span>
+                        }
+                        else
+                        {
+                            <span class="badge-role badge-student">Pending</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-text-left me-1"></i>Description
+            </div>
+            <div class="card-body">
+                <p class="mb-0">@Model.Description</p>
+            </div>
+        </div>
+
+        @if (hasSubmitted)
+        {
+            <div class="card border-success border-opacity-50">
+                <div class="card-header" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0">
+                    <i class="bi bi-check-circle-fill me-1 text-success"></i>Your Submission
+                    <span class="text-muted fw-normal ms-2 small">
+                        @existingSubmission.SubmittedAt.ToLocalTime().ToString("g")
+                    </span>
+                </div>
+                <div class="card-body">
+                    <pre class="mb-0" style="white-space:pre-wrap;font-family:inherit">@existingSubmission.Content</pre>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-pencil me-1"></i>Submit Your Answer
+                </div>
+                <div class="card-body">
+                    <form asp-action="SubmitAssignment" method="post">
+                        <input type="hidden" name="assignmentId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label" for="content">Your Answer</label>
+                            <textarea class="form-control" id="content" name="content" rows="6"
+                                      placeholder="Write your answer here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-1"></i>Submit Assignment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>

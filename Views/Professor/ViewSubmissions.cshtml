@@ -1,0 +1,64 @@
+@model UniversityManagementSystem.Models.Assignment
+
+@{
+    ViewData["Title"] = "Submissions — " + Model.Title;
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-action="AssignmentsInCourse" asp-route-courseId="@Model.CourseId" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h2 class="fw-bold mb-0">@Model.Title</h2>
+        <p class="text-muted small mb-0">
+            @(Model.Submissions?.Count ?? 0) submission(s) received
+        </p>
+    </div>
+</div>
+
+@if (Model.Submissions != null && Model.Submissions.Any())
+{
+    <div class="table-card">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Submitted At</th>
+                    <th>Answer</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var submission in Model.Submissions)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:32px;height:32px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                                    <i class="bi bi-person-fill text-primary" style="font-size:.85rem"></i>
+                                </div>
+                                <span class="fw-medium">@submission.Student.FullName</span>
+                            </div>
+                        </td>
+                        <td class="text-muted">
+                            <i class="bi bi-clock me-1"></i>@submission.SubmittedAt.ToString("g")
+                        </td>
+                        <td style="max-width:360px">
+                            <span class="d-block text-truncate text-muted" title="@submission.Content">
+                                @submission.Content
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body empty-state">
+            <i class="bi bi-inbox"></i>
+            <p class="mt-2">No submissions yet for this assignment.</p>
+        </div>
+    </div>
+}

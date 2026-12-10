@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+@if (User.Identity.IsAuthenticated)
+{
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">
+            Welcome back, <span style="color:var(--primary)">@User.Identity?.Name</span>
+        </h2>
+        <p class="text-muted mb-0">Here's an overview of your University Management System.</p>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="card stat-card h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary bg-opacity-10">
+                        <i class="bi bi-journal-bookmark-fill text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@(ViewBag.TotalCourses ?? 0)</div>
+                        <div class="text-muted small">Total Courses</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card stat-card h-100" style="border-left-color:#16a34a">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:#dcfce7">
+                        <i class="bi bi-mortarboard-fill" style="color:#16a34a"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@(ViewBag.TotalStudents ?? 0)</div>
+                        <div class="text-muted small">Total Students</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card stat-card h-100" style="border-left-color:#d97706">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon" style="background:#fef9c3">
+                        <i class="bi bi-person-workspace" style="color:#d97706"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@(ViewBag.TotalProfessors ?? 0)</div>
+                        <div class="text-muted small">Total Professors</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="fs-2">
+                            @if (User.IsInRole("Admin")) { <i class="bi bi-people-fill text-primary"></i> }
+                            else { <i class="bi bi-journal-bookmark-fill text-primary"></i> }
+                        </span>
+                    </div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <h5 class="fw-semibold">Manage Users</h5>
+                        <p class="text-muted small flex-grow-1">Create, view, and manage user accounts and roles.</p>
+                        <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">
+                            <i class="bi bi-arrow-right me-1"></i>Admin Panel
+                        </a>
+                    }
+                    else if (User.IsInRole("Professor"))
+                    {
+                        <h5 class="fw-semibold">My Courses</h5>
+                        <p class="text-muted small flex-grow-1">Manage your courses and enrolled students.</p>
+                        <a class="btn btn-primary" asp-controller="Professor" asp-action="Dashboard">
+                            <i class="bi bi-arrow-right me-1"></i>Go to Courses
+                        </a>
+                    }
+                    else
+                    {
+                        <h5 class="fw-semibold">My Courses</h5>
+                        <p class="text-muted small flex-grow-1">View your enrolled courses and available options.</p>
+                        <a class="btn btn-primary" asp-controller="Student" asp-action="Dashboard">
+                            <i class="bi bi-arrow-right me-1"></i>Go to Courses
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="fs-2">
+                            @if (User.IsInRole("Admin")) { <i class="bi bi-book-fill" style="color:#16a34a"></i> }
+                            else { <i class="bi bi-clipboard-check-fill" style="color:#16a34a"></i> }
+                        </span>
+                    </div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <h5 class="fw-semibold">All Courses</h5>
+                        <p class="text-muted small flex-grow-1">View all courses, departments, and professors.</p>
+                        <a class="btn btn-success" asp-controller="Admin" asp-action="Courses">
+                            <i class="bi bi-arrow-right me-1"></i>View Courses
+                        </a>
+                    }
+                    else if (User.IsInRole("Professor"))
+                    {
+                        <h5 class="fw-semibold">Assignments</h5>
+                        <p class="text-muted small flex-grow-1">Create and manage assignments for your courses.</p>
+                        <a class="btn btn-success" asp-controller="Professor" asp-action="CreateAssignment">
+                            <i class="bi bi-plus-circle me-1"></i>New Assignment
+                        </a>
+                    }
+                    else
+                    {
+                        <h5 class="fw-semibold">Assignments</h5>
+                        <p class="text-muted small flex-grow-1">View and submit assignments for your courses.</p>
+                        <a class="btn btn-success" asp-controller="Student" asp-action="Assignments">
+                            <i class="bi bi-arrow-right me-1"></i>View Assignments
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="fs-2">
+                            <i class="bi bi-person-gear-fill" style="color:#d97706"></i>
+                        </span>
+                    </div>
+                    <h5 class="fw-semibold">Profile Settings</h5>
+                    <p class="text-muted small flex-grow-1">Manage your account details and change your password.</p>
+                    <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Manage/Index">
+                        <i class="bi bi-gear me-1"></i>Manage Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6 text-center">
+            <i class="bi bi-mortarboard-fill display-1 text-primary mb-4 d-block"></i>
+            <h1 class="fw-bold mb-3">University Management System</h1>
+            <p class="text-muted mb-4 fs-5">Manage courses, enrollments, assignments, and user roles all in one place.</p>
+            <a class="btn btn-primary btn-lg px-5" asp-controller="Account" asp-action="Login">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Continue
+            </a>
+        </div>
+    </div>
+}
